@@ -1,0 +1,3 @@
+import %workspace%/tools/preset.bazelrc
+
+try-import %workspace%/.bazelrc.user
