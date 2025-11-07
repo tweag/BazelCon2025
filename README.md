@@ -2,5 +2,3 @@
 
 # Part 1: Genrule gone wrong
 
-The following target fails to build:
-- //work:get_foo
