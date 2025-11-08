@@ -1,4 +1,4 @@
-load("//rules:jq.bzl", "jq_transform")
+load("//rules:jq.bzl", "jq_test", "jq_transform")
 
 genrule(
     # //work:get_foo
@@ -17,4 +17,16 @@ jq_transform(
     ],
     args = ["-Ss"],
     expression = "{ \"foos\" : .[].foo }",
+)
+
+jq_test(
+    name = "extract_foo_test",
+    srcs = [":extract_foo"],
+    expression = ".",
+)
+
+jq_test(
+    name = "get_foo_test",
+    srcs = [":get_foo"],
+    expression = ".",
 )

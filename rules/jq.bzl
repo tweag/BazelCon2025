@@ -68,3 +68,38 @@ jq_transform = rule(
         ),
     },
 )
+
+def _jq_test_impl(ctx):
+    wrapper_test_script = ctx.actions.declare_file(ctx.label.name + "_jq_test_wrapper.sh")
+    ctx.actions.write(
+        output = wrapper_test_script,
+        content = """#!/bin/bash
+set -eu -o pipefail
+jq -e '{expression}' {input_files}
+        """.format(
+            input_files = " ".join([f.short_path for f in ctx.files.srcs]),
+            expression = ctx.attr.expression,
+        ),
+        is_executable = True,
+    )
+
+    return [
+        DefaultInfo(
+            executable = wrapper_test_script,
+            runfiles = ctx.runfiles(collect_default = True),
+        ),
+    ]
+
+jq_test = rule(
+    implementation = _jq_test_impl,
+    attrs = {
+        "srcs": attr.label_list(
+            allow_files = [".json"],
+            mandatory = True,
+        ),
+        "expression": attr.string(
+            mandatory = True,
+        ),
+    },
+    test = True,
+)
