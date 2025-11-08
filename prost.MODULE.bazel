@@ -1,0 +1,44 @@
+bazel_dep(name = "rules_rust", version = "0.59.2")
+bazel_dep(name = "rules_rust_prost", version = "0.59.2")
+
+crate = use_extension("@rules_rust//crate_universe:extension.bzl", "crate")
+crate.spec(
+    package = "prost",
+    version = "0.14.1",
+)
+crate.spec(
+    default_features = False,
+    package = "prost-types",
+    version = "0.14.1",
+)
+crate.spec(
+    features = ["transport"],
+    package = "tonic",
+    version = "0.14.2",
+)
+crate.spec(
+    package = "tonic-build",
+    version = "0.14.2",
+)
+crate.spec(
+    package = "protoc-gen-prost",
+    version = "0.4.0",
+)
+crate.annotation(
+    crate = "protoc-gen-prost",
+    gen_binaries = ["protoc-gen-prost"],
+)
+crate.spec(
+    package = "protoc-gen-tonic",
+    version = "0.4.1",
+)
+crate.annotation(
+    crate = "protoc-gen-tonic",
+    gen_binaries = ["protoc-gen-tonic"],
+)
+
+crate.from_specs(
+    name = "prost",
+)
+
+use_repo(crate, "prost")

@@ -5,7 +5,47 @@ module(
 
 bazel_dep(name = "bazelrc-preset.bzl", version = "1.5.1")
 bazel_dep(name = "rules_multitool", version = "1.9.0")
+bazel_dep(name = "googleapis", version = "0.0.0-20251104-53af3b72")
+
+bazel_dep(name = "rules_pyo3")
+bazel_dep(name = "rules_python", version = "1.6.0")
 
 multitool = use_extension("@rules_multitool//multitool:extension.bzl", "multitool")
 multitool.hub(lockfile = "//tools:multitool.lock.json")
 use_repo(multitool, "multitool")
+
+git_override(
+    module_name = "rules_pyo3",
+    # Before
+    commit = "40024d0f09b7163f678985ed897e7806c0ff8e08",
+    # After
+    # commit = "f1df71a58ce9e5894effc0814f02a6a0458c3edb",
+    # tag = "0.0.9",
+    # tag = "0.1.0",
+    remote = "https://github.com/abrisco/rules_pyo3.git",
+)
+
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.defaults(python_version = "3.11")
+python.toolchain(python_version = "3.11")
+
+pip = use_extension("@rules_python//python/extensions:pip.bzl", "pip")
+
+pip.parse(
+    hub_name = "pip",
+    python_version = "3.11",
+    requirements_lock = "//:requirements.txt",
+)
+
+use_repo(pip, "pip")
+
+# Register default toolchains or customize your own.
+register_toolchains(
+    "@rules_pyo3//pyo3/toolchains:toolchain",
+    "@rules_pyo3//pyo3/toolchains:rust_toolchain",
+)
+
+include("//:prost.MODULE.bazel")
+register_toolchains(
+    "//:prost_toolchain",
+)
